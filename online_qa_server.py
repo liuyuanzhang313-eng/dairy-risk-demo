@@ -379,7 +379,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urllib.parse.urlparse(self.path).path
-        if path not in ('/api/qa', '/api/predict', '/api/predict_advice'):
+        if path not in ('/api/qa', '/api/predict', '/api/predict_advice', '/api/advice'):
             self._json(404, {'error': 'not found'})
             return
         try:
@@ -394,6 +394,21 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(body_bytes.decode('utf-8') or '{}')
         except Exception:
             self._json(400, {'error': 'invalid json'})
+            return
+        if path == '/api/advice':
+            code = ACCESS_CODE or os.getenv('ACCESS_CODE', '').strip()
+            if code and (self.headers.get('X-Access-Code') or '').strip() != code:
+                self._json(401, {'error': 'access_code_required'})
+                return
+            if not isinstance(body, dict):
+                self._json(400, {'error': 'json object required'}); return
+            cn = {'Ketosis':'酮病','Mastitis':'乳腺炎','Metritis':'子宫炎','Lameness':'跛行','RFM':'胎衣不下','MF':'产乳热'}
+            payload = body.get('payload') or {}; diseases = body.get('diseases') or {}
+            shown = {k: payload.get(k) for k in ('Parity','Twinning','Prev_Disease_Hist','Days_Dry','BCS','Temperature','Humidity','THI','Rumination','Activity','Body_Temp','Milk_Yield','Milk_Fat','Milk_Protein','Conductivity') if payload.get(k) is not None}
+            lines = [f"{cn.get(k,k)}({k}): 模型概率 {v['probability']*100:.1f}%，冻结阈值 {v['threshold']*100:.1f}%，{'高于/达到工作点' if v['above_threshold'] else '低于工作点'}" for k,v in diseases.items()]
+            question = ('以下是一位用户填写的奶牛指标和冻结M0模型预测结果。请用通俗中文分点解读：1) 哪些疾病风险需要重点关注及原因；2) 结合这些指标，牧场当下应该做的观察/检查和管理建议；3) 什么情况下应尽快联系兽医。请强调这是简化输入的模型演示结果，不是确诊，不替代兽医诊断。\n\n【用户填写的指标】' + json.dumps(shown, ensure_ascii=False) + '\n\n【冻结模型预测结果】\n' + '\n'.join(lines) + '\n\n【模型说明】' + str(body.get('note') or ''))
+            advice = answer_question(question, [])
+            self._json(200, {'ok': True, 'advice': advice})
             return
         if path in ('/api/predict', '/api/predict_advice'):
             if not isinstance(body, dict):
