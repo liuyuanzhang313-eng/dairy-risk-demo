@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>审计与报告 · 研究演示</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/qa.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">围产期奶牛多疾病预测与 PE-LLM 研究演示 · 在线版</div>
+    <h1>审计与报告：版本、边界与 FAQ</h1>
+    <p class="sub">冻结版本信息与研究声明</p>
+    <div class="status"><span class="dot"></span> 在线大模型研究问答已启用 · 仅展示公开汇总与匿名回放</div>
+  </div>
+</header>
+<nav class="nav wrap" aria-label="模块导航"><a href="index.html">01 研究总览</a><a href="data.html">02 数据管理</a><a href="prediction.html">03 疾病风险预测</a><a href="explain.html">04 模型解释</a><a href="pe-llm.html">05 PE-LLM</a><a href="audit.html" class="active">06 审计与报告</a><a href="qa.html">智能问答</a></nav>
+<main class="wrap">
+<div class="page-hero"><h2>审计、版本与研究边界</h2><p>展示冻结版本、数据来源与常见问题。本演示为研究原型，不构成临床验证或兽医诊疗建议。</p></div>
+<section id="audit" class="panel">
+  <h2>06 审计与报告</h2>
+  <div id="audit-meta" class="grid2"></div>
+  <figure class="figure-card"><img src="assets/img/fig2.jpg" alt="候选模型比较"><figcaption>图 2 · 候选模型比较与 LSTM–TCN 配对差异（冻结研究图件）。</figcaption></figure>
+  <h3>静态研究说明 FAQ</h3>
+  <div id="faq"></div>
+</section>
+<section id="disclaimer" class="panel disclaimer">
+  <h2>研究声明 / Research disclaimers</h2>
+  <div class="disc-item"><p>本网站展示基于回顾性多牧场奶牛记录的研究原型，仅用于研究演示，不构成经过临床验证的决策支持系统。</p></div>
+  <div class="disc-item"><p>预测与特征归因结果来自冻结研究模型；当前页面中的匿名病例为冻结回放，不支持基于新上传牧场数据的实时预测。</p></div>
+  <div class="disc-item"><p>PE-LLM 结果代表受约束的研究输出与合规评估，不应解释为经临床验证的解释或治疗建议。</p></div>
+</section>
+</main>
+<footer class="wrap">
+  研究演示 · 不构成兽医诊断、治疗或临床建议 · 匿名回放数据不含 Cow_ID、牧场编码、真实结局或诊断日期
+</footer>
+<button class="public-qa-fab" id="public-qa-fab" type="button" aria-label="打开研究问答">研究问答</button>
+<section class="public-qa-panel" id="public-qa-panel" aria-label="公开研究问答" hidden>
+  <header class="public-qa-head"><div><strong>研究问答</strong><small>在线大模型 DeepSeek 驱动 · 基于公开汇总摘要</small></div><button class="public-qa-close" id="public-qa-close" type="button" aria-label="收起">－</button></header>
+  <div class="public-qa-messages" id="public-qa-messages" role="log" aria-live="polite"></div>
+  <div class="public-qa-prompts">
+    <button type="button" data-public-qa-prompt="六种疾病的预测性能如何？">六病性能</button>
+    <button type="button" data-public-qa-prompt="P1 为什么接近随机？">P1 为何弱</button>
+    <button type="button" data-public-qa-prompt="IG/SHAP 能说明疾病机制吗？">IG/SHAP 边界</button>
+    <button type="button" data-public-qa-prompt="B4 为什么有 37/42 回退？">B4 回退</button>
+    <button type="button" data-public-qa-prompt="这个网站能预测新牛吗？">能否预测新牛</button>
+  </div>
+  <form class="public-qa-form" id="public-qa-form">
+    <textarea id="public-qa-input" rows="2" maxlength="800" placeholder="例如：为什么多数疾病 AUC 不高？"></textarea>
+    <div class="public-qa-actions"><span class="public-qa-status" id="public-qa-status">检查问答服务中…</span><button class="public-qa-send" id="public-qa-send" type="submit">发送</button></div>
+  </form>
+  <p class="public-qa-foot">在线模型回答可能需要数秒；可回答研究结果、指标含义、个体风险解读和一般牧场管理建议；不替代兽医诊断或处方。</p>
+</section>
+<script src="assets/js/public-summary.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/qa-config.js"></script>
+<script src="assets/js/qa-widget.js"></script>
+
+</body>
+</html>

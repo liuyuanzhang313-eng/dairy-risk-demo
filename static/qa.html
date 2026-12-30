@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能问答 · 围产期奶牛疾病风险</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/qa.css">
+<style>
+.qa-page{display:grid;grid-template-columns:1fr;gap:14px;}
+.qa-box{background:#fff;border:1px solid #dbe4ea;border-radius:16px;box-shadow:0 6px 18px rgba(27,48,71,.06);overflow:hidden;}
+.qa-log{min-height:380px;max-height:60vh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f8fbfd;}
+.qa-msg{max-width:86%;padding:10px 12px;border-radius:12px;line-height:1.65;white-space:pre-wrap;font-size:14px;}
+.qa-msg.user{align-self:flex-end;background:#1f5f8b;color:#fff;}
+.qa-msg.bot{align-self:flex-start;background:#fff;border:1px solid #dbe4ea;color:#22313f;}
+.qa-msg .meta{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;}
+.qa-chip{font-size:11px;padding:2px 7px;border-radius:999px;background:#eef5fb;color:#1f4f73;border:1px solid #d3e3ef;}
+.qa-chip.warn{background:#fff4e8;color:#8a4b16;border-color:#f1d2b0;}
+.qa-form{padding:12px;display:flex;gap:8px;border-top:1px solid #e3ebf1;background:#fff;}
+.qa-form textarea{flex:1;min-height:52px;resize:vertical;border:1px solid #bfd0de;border-radius:10px;padding:8px 10px;font:inherit;}
+.qa-form button{padding:0 18px;border:0;border-radius:10px;background:#1f5f8b;color:#fff;cursor:pointer;font-weight:600;}
+.qa-suggest{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px;background:#fff;}
+.qa-suggest button{border:1px solid #c9dbe8;background:#f4f9fd;color:#1f4f73;border-radius:999px;padding:5px 10px;cursor:pointer;font-size:12px;}
+.qa-status{padding:8px 14px;font-size:12px;color:#5a6b7a;background:#fff;}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="eyebrow">围产期奶牛多疾病预测与 PE-LLM 研究演示 · 在线版</div>
+  <h1>智能问答：围产期奶牛疾病风险助手</h1>
+  <p class="sub">在线大模型 DeepSeek 驱动 · 基于公开研究汇总 · 不提供个体诊断或治疗建议</p>
+  <div class="status"><span class="dot"></span> 智能问答已连接到在线模型（需访问口令）</div>
+</div></header>
+<nav class="nav wrap" aria-label="模块导航">
+  <a href="index.html">01 研究总览</a><a href="data.html">02 数据管理</a><a href="prediction.html">03 疾病风险预测</a><a href="explain.html">04 模型解释</a><a href="pe-llm.html">05 PE-LLM</a><a href="audit.html">06 审计与报告</a><a href="qa.html" class="active">智能问答</a>
+</nav>
+<main class="wrap">
+  <div class="page-hero"><h2>问点什么？</h2><p>可以询问六种疾病的群体预测结果、D3/P1 时间窗、模型解释边界、PE-LLM 结果，或让 AI 用通俗语言解释页面中的指标。</p></div>
+  <section class="qa-page">
+    <div class="qa-box">
+      <div class="qa-log" id="qa-log" aria-live="polite"></div>
+      <div class="qa-suggest">
+        <button type="button" data-q="六种疾病的预测性能如何？">六病性能</button>
+        <button type="button" data-q="D3 和 P1 的时间窗有什么区别？">D3/P1 时间窗</button>
+        <button type="button" data-q="IG/SHAP 能说明疾病机制吗？">IG/SHAP 边界</button>
+        <button type="button" data-q="B4 为什么有 37/42 回退？">B4 回退</button>
+        <button type="button" data-q="这个网站能预测新牛吗？">能否预测新牛</button>
+      </div>
+      <form class="qa-form" id="qa-form">
+        <textarea id="qa-input" placeholder="输入你的问题，例如：为什么多数疾病 AUC 不高？" maxlength="800"></textarea>
+        <button type="submit">发送</button>
+      </form>
+      <div class="qa-status" id="qa-status">正在检查在线问答服务…</div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">研究演示 · 不构成兽医诊断、治疗或临床建议 · 在线大模型回答仅供研究信息解释</footer>
+<script>
+(function(){
+  const log=document.getElementById('qa-log'), form=document.getElementById('qa-form'), input=document.getElementById('qa-input'), status=document.getElementById('qa-status');
+  let history=[];
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function add(role,text,meta){
+    const el=document.createElement('div'); el.className='qa-msg '+role; el.textContent=text;
+    if(meta){ const m=document.createElement('div'); m.className='meta';
+      if(meta.model && String(meta.model).indexOf('online_llm')===0) m.innerHTML+='<span class="qa-chip">在线模型</span>';
+      if(meta.fallback) m.innerHTML+='<span class="qa-chip warn">回退摘要</span>';
+      if(meta.abstain) m.innerHTML+='<span class="qa-chip warn">弃答 / 边界</span>';
+      (meta.refs||[]).slice(0,6).forEach(r=>m.innerHTML+='<span class="qa-chip">'+esc(r)+'</span>');
+      if(m.innerHTML) el.appendChild(m);
+    }
+    log.appendChild(el); log.scrollTop=log.scrollHeight; return el;
+  }
+  add('bot','你好，我是围产期奶牛疾病风险研究助手。可以问我研究结果、指标含义或在线模型能做什么；我不会给出个体诊断或治疗建议。');
+  fetch('/api/health').then(r=>r.json()).then(d=>{
+    status.textContent=d.llm_enabled ? '已连接在线模型（首次提问需要输入访问口令）' : '未配置在线模型，当前仅确定性摘要';
+  }).catch(()=>{status.textContent='问答服务连接失败';});
+  async function send(q){
+    if(!q) return;
+    add('user',q); history.push({role:'user',text:q}); input.value='';
+    let code=localStorage.getItem('public_qa_access_code')||'';
+    if(!code){ code=(prompt('请输入访问口令')||'').trim(); if(code) localStorage.setItem('public_qa_access_code',code); }
+    const pending=add('bot','正在调用在线模型思考…');
+    try{
+      const r=await fetch('/api/qa',{method:'POST',headers:{'Content-Type':'application/json','X-Access-Code':code},body:JSON.stringify({question:q,history:history.slice(-7,-1)})});
+      const d=await r.json();
+      if(r.status===401){ localStorage.removeItem('public_qa_access_code'); throw new Error('访问口令不正确或缺失'); }
+      if(!r.ok) throw new Error(d.error||'请求失败');
+      pending.textContent=d.answer||'';
+      const meta=document.createElement('div'); meta.className='meta';
+      if(d.model && String(d.model).indexOf('online_llm')===0) meta.innerHTML+='<span class="qa-chip">在线模型</span>';
+      if(d.fallback_used) meta.innerHTML+='<span class="qa-chip warn">回退摘要</span>';
+      if(d.abstain) meta.innerHTML+='<span class="qa-chip warn">弃答 / 边界</span>';
+      (d.evidence_refs||[]).slice(0,6).forEach(x=>meta.innerHTML+='<span class="qa-chip">'+esc(x)+'</span>');
+      if(meta.innerHTML) pending.appendChild(meta);
+      history.push({role:'assistant',text:d.answer||''});
+      status.textContent='在线模型回答完成'+(typeof d.remaining==='number'?' · 今日剩余 '+d.remaining+' 次':'');
+    }catch(e){ pending.textContent='这次没有完成回答：'+(e.message||'未知错误'); }
+  }
+  form.addEventListener('submit',e=>{e.preventDefault(); send(input.value.trim());});
+  document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>send(b.dataset.q)));
+})();
+</script>
+</body>
+</html>

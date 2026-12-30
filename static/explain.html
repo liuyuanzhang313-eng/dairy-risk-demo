@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型解释 · 研究演示</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/qa.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">围产期奶牛多疾病预测与 PE-LLM 研究演示 · 在线版</div>
+    <h1>模型解释：Group SHAP 与 Integrated Gradients</h1>
+    <p class="sub">冻结解释汇总与边界说明（非疾病机制）</p>
+    <div class="status"><span class="dot"></span> 在线大模型研究问答已启用 · 仅展示公开汇总与匿名回放</div>
+  </div>
+</header>
+<nav class="nav wrap" aria-label="模块导航"><a href="index.html">01 研究总览</a><a href="data.html">02 数据管理</a><a href="prediction.html">03 疾病风险预测</a><a href="explain.html" class="active">04 模型解释</a><a href="pe-llm.html">05 PE-LLM</a><a href="audit.html">06 审计与报告</a><a href="qa.html">智能问答</a></nav>
+<main class="wrap">
+<div class="page-hero"><h2>模型解释：冻结 IG / SHAP 汇总</h2><p>解释结果描述模型依赖的输入贡献和代理风险，不是疾病机制、因果解释或临床可解释性验证。</p></div>
+<section id="explain" class="panel">
+  <h2>04 模型解释</h2>
+  <figure class="figure-card">
+    <svg viewBox="0 0 900 240" role="img" aria-label="输入特征到模型解释的示意">
+      <rect x="20" y="50" width="190" height="140" rx="14" fill="#eef5fb" stroke="#9bb8d0"/>
+      <text x="115" y="90" text-anchor="middle" font-size="16" fill="#1f4f73">牧场记录输入</text>
+      <text x="115" y="120" text-anchor="middle" font-size="13" fill="#43586a">静态特征 · 动态行为</text>
+      <text x="115" y="145" text-anchor="middle" font-size="13" fill="#43586a">产奶 · BCS · 环境</text>
+      <path d="M220 120 H330" stroke="#574d99" stroke-width="3" marker-end="url(#arr)"/>
+      <rect x="340" y="50" width="210" height="140" rx="14" fill="#f5f1fb" stroke="#b7a9dd"/>
+      <text x="445" y="90" text-anchor="middle" font-size="16" fill="#4b3f8c">冻结多任务 LSTM</text>
+      <text x="445" y="120" text-anchor="middle" font-size="13" fill="#43586a">D3 / P1 风险输出</text>
+      <text x="445" y="145" text-anchor="middle" font-size="13" fill="#43586a">不改变模型与阈值</text>
+      <path d="M560 120 H660" stroke="#0097a7" stroke-width="3" marker-end="url(#arr2)"/>
+      <rect x="670" y="50" width="210" height="140" rx="14" fill="#eef8f7" stroke="#8ccbd0"/>
+      <text x="775" y="88" text-anchor="middle" font-size="16" fill="#126b73">Group SHAP / IG</text>
+      <text x="775" y="118" text-anchor="middle" font-size="13" fill="#43586a">输入组贡献排序</text>
+      <text x="775" y="145" text-anchor="middle" font-size="13" fill="#b5483a">≠ 疾病机制 / 因果</text>
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#574d99"/></marker><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0097a7"/></marker></defs>
+    </svg>
+    <figcaption>示意 · 输入组贡献用于描述模型依赖，不等同于生物学机制或临床因果。</figcaption>
+  </figure>
+  <div class="controls"><label for="exp-disease">疾病</label><select id="exp-disease"></select></div>
+  <div class="grid2">
+    <div><h3>Group SHAP Top 3</h3><div id="exp-shap"></div></div>
+    <div><h3>Integrated Gradients Top 3</h3><div id="exp-ig"></div></div>
+  </div>
+  <div id="exp-meta" class="output"></div>
+  <div class="note">BCS 与酮病标签高度关联，但 BCS 对模型整体性能的贡献尚未确定；不能写成独立机制。</div>
+</section>
+</main>
+<footer class="wrap">
+  研究演示 · 不构成兽医诊断、治疗或临床建议 · 匿名回放数据不含 Cow_ID、牧场编码、真实结局或诊断日期
+</footer>
+<button class="public-qa-fab" id="public-qa-fab" type="button" aria-label="打开研究问答">研究问答</button>
+<section class="public-qa-panel" id="public-qa-panel" aria-label="公开研究问答" hidden>
+  <header class="public-qa-head"><div><strong>研究问答</strong><small>在线大模型 DeepSeek 驱动 · 基于公开汇总摘要</small></div><button class="public-qa-close" id="public-qa-close" type="button" aria-label="收起">－</button></header>
+  <div class="public-qa-messages" id="public-qa-messages" role="log" aria-live="polite"></div>
+  <div class="public-qa-prompts">
+    <button type="button" data-public-qa-prompt="六种疾病的预测性能如何？">六病性能</button>
+    <button type="button" data-public-qa-prompt="P1 为什么接近随机？">P1 为何弱</button>
+    <button type="button" data-public-qa-prompt="IG/SHAP 能说明疾病机制吗？">IG/SHAP 边界</button>
+    <button type="button" data-public-qa-prompt="B4 为什么有 37/42 回退？">B4 回退</button>
+    <button type="button" data-public-qa-prompt="这个网站能预测新牛吗？">能否预测新牛</button>
+  </div>
+  <form class="public-qa-form" id="public-qa-form">
+    <textarea id="public-qa-input" rows="2" maxlength="800" placeholder="例如：为什么多数疾病 AUC 不高？"></textarea>
+    <div class="public-qa-actions"><span class="public-qa-status" id="public-qa-status">检查问答服务中…</span><button class="public-qa-send" id="public-qa-send" type="submit">发送</button></div>
+  </form>
+  <p class="public-qa-foot">在线模型回答可能需要数秒；可回答研究结果、指标含义、个体风险解读和一般牧场管理建议；不替代兽医诊断或处方。</p>
+</section>
+<script src="assets/js/public-summary.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/qa-config.js"></script>
+<script src="assets/js/qa-widget.js"></script>
+
+</body>
+</html>

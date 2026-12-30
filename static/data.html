@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据管理 · 研究演示</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/qa.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">围产期奶牛多疾病预测与 PE-LLM 研究演示 · 在线版</div>
+    <h1>数据管理：队列与缺失摘要</h1>
+    <p class="sub">队列拆分、六病风险集阳性数与缺失摘要（仅汇总）</p>
+    <div class="status"><span class="dot"></span> 在线大模型研究问答已启用 · 仅展示公开汇总与匿名回放</div>
+  </div>
+</header>
+<nav class="nav wrap" aria-label="模块导航"><a href="index.html">01 研究总览</a><a href="data.html" class="active">02 数据管理</a><a href="prediction.html">03 疾病风险预测</a><a href="explain.html">04 模型解释</a><a href="pe-llm.html">05 PE-LLM</a><a href="audit.html">06 审计与报告</a><a href="qa.html">智能问答</a></nav>
+<main class="wrap">
+<div class="page-hero"><h2>数据管理与队列摘要</h2><p>仅展示聚合计数和缺失比例；不提供原始记录、牧场标识或病例级真实结局。</p></div>
+<section id="data" class="panel">
+  <h2>02 数据管理（汇总）</h2>
+  <div id="data-cards" class="grid"></div>
+  <div class="grid2">
+    <div class="output"><h3>六病风险集阳性数</h3><div id="risk-set-table"></div></div>
+    <div class="output"><h3>缺失摘要</h3><div id="missing-table"></div></div>
+  </div>
+  <figure class="figure-card"><img src="assets/img/fig1.jpg" alt="研究窗口与风险集"><figcaption>图 1 · D3/P1 预测窗口、risk set 组成与首次诊断分布。注意 P1 按实际产犊日期回顾性对齐。</figcaption></figure>
+  <div class="note">4 个牧场、4,710 头牛、46 天平衡面板（216,660 牛·日）；开发集 4,110 头（训练 3,289 / 内部测试 821），Farm4 留出 600 头。</div>
+</section>
+</main>
+<footer class="wrap">
+  研究演示 · 不构成兽医诊断、治疗或临床建议 · 匿名回放数据不含 Cow_ID、牧场编码、真实结局或诊断日期
+</footer>
+<button class="public-qa-fab" id="public-qa-fab" type="button" aria-label="打开研究问答">研究问答</button>
+<section class="public-qa-panel" id="public-qa-panel" aria-label="公开研究问答" hidden>
+  <header class="public-qa-head"><div><strong>研究问答</strong><small>在线大模型 DeepSeek 驱动 · 基于公开汇总摘要</small></div><button class="public-qa-close" id="public-qa-close" type="button" aria-label="收起">－</button></header>
+  <div class="public-qa-messages" id="public-qa-messages" role="log" aria-live="polite"></div>
+  <div class="public-qa-prompts">
+    <button type="button" data-public-qa-prompt="六种疾病的预测性能如何？">六病性能</button>
+    <button type="button" data-public-qa-prompt="P1 为什么接近随机？">P1 为何弱</button>
+    <button type="button" data-public-qa-prompt="IG/SHAP 能说明疾病机制吗？">IG/SHAP 边界</button>
+    <button type="button" data-public-qa-prompt="B4 为什么有 37/42 回退？">B4 回退</button>
+    <button type="button" data-public-qa-prompt="这个网站能预测新牛吗？">能否预测新牛</button>
+  </div>
+  <form class="public-qa-form" id="public-qa-form">
+    <textarea id="public-qa-input" rows="2" maxlength="800" placeholder="例如：为什么多数疾病 AUC 不高？"></textarea>
+    <div class="public-qa-actions"><span class="public-qa-status" id="public-qa-status">检查问答服务中…</span><button class="public-qa-send" id="public-qa-send" type="submit">发送</button></div>
+  </form>
+  <p class="public-qa-foot">在线模型回答可能需要数秒；可回答研究结果、指标含义、个体风险解读和一般牧场管理建议；不替代兽医诊断或处方。</p>
+</section>
+<script src="assets/js/public-summary.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/qa-config.js"></script>
+<script src="assets/js/qa-widget.js"></script>
+
+</body>
+</html>
